@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Model weights and caches
+*.safetensors
+*.gguf
+*.bin
+*.pt
+models/
+.cache/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Noise
+*.log
+.DS_Store
+.ipynb_checkpoints/
