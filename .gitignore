@@ -23,3 +23,4 @@ __pycache__/
 *.log
 .DS_Store
 .ipynb_checkpoints/
+verify-env-report.json
