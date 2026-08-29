@@ -6,7 +6,7 @@ import time
 import uuid
 
 import torch
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -25,6 +25,9 @@ MODEL_ID = os.environ.get(
     "MODEL_ID",
     "Qwen/Qwen2.5-0.5B-Instruct"
 )
+
+API_KEY = os.environ.get("API_KEY", "")
+MAX_TOKENS = int(os.environ.get("MAX_TOKENS", "256"))
 
 app = FastAPI(
     title="serving-stack",
@@ -45,6 +48,17 @@ model.eval()
 
 print("Model ready")
 
+def require_api_key(
+    authorization: str | None = Header(default=None)
+):
+    if not API_KEY:
+        return
+
+    if authorization != f"Bearer {API_KEY}":
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized"
+        )
 
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
@@ -54,7 +68,7 @@ def health() -> HealthResponse:
     )
 
 
-@app.get("/v1/models", response_model=ModelList)
+@app.get("/v1/models", response_model=ModelList, dependencies=[Depends(require_api_key)])
 def list_models() -> ModelList:
     return ModelList(
         data=[
@@ -99,7 +113,7 @@ def _generate(
 
 
 @app.post(
-    "/v1/chat/completions",
+    "/v1/chat/completions",dependencies=[Depends(require_api_key)],
     response_model=None
 )
 def chat_completions(
@@ -118,7 +132,7 @@ def chat_completions(
                 }
             },
         )
-
+        req.max_tokens = min(req.max_tokens, MAX_TOKENS)
     input_ids, prompt_tokens = _build_inputs(req)
 
     if req.stream:
