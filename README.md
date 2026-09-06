@@ -50,11 +50,11 @@ docker build -t mindg/ai-serve-stack .
 ## Run with local mount storage
 
 - we can delete --rm and use -d to run the container in the background
-- change **/home/nassir/aidc-bootcamp/models/Qwen2.5-0.5B-Instruct** to you model path
+- change **/home/dem/aidc/models/Qwen2.5-0.5B-Instruct** to you model path
 - change **mindg/ai-serve-stack** to your image name
 
 ```bash
-docker run --rm -p 8000:8000 --env-file aidc-nassir-serving-stack/.env  --mount type=bind,source=/home/nassir/aidc-bootcamp/models/Qwen2.5-0.5B-Instruct,target=/model,readonly mindg/ai-serve-stack
+docker run --rm -p 8000:8000 --env-file aidc-abdulrhman-serving-stack/.env  --mount type=bind,source=/home/dem/aidc/models/Qwen2.5-0.5B-Instruct,target=/model,readonly mindg/ai-serve-stack
 ```
 
 ## Run with named volume storage
@@ -64,7 +64,7 @@ docker run --rm -p 8000:8000 --env-file aidc-nassir-serving-stack/.env  --mount 
 - change **mindg/ai-serve-stack** to your image name
 
 ```bash
-docker run --rm -p 8000:8000 --env-file aidc-nassir-serving-stack/.env -v ai-models:/app/.cache/huggingface mindg/ai-serve-stack
+docker run --rm -p 8000:8000 --env-file aidc-abdulrhman-serving-stack/.env -v ai-models:/app/.cache/huggingface mindg/ai-serve-stack
 ```
 ### last update:
 ### API Authentication
